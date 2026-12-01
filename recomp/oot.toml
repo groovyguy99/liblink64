@@ -1,0 +1,19 @@
+# N64Recomp config for liblink64: Ocarina of Time NTSC-U 1.0 (uncompressed by tools/decompress_rom.py).
+[input]
+entrypoint = 0x80000400
+symbols_file_path = "syms/oot.ntsc-1.0.syms.toml"
+rom_file_path = "oot.ntsc-1.0.rom_uncompressed.z64"
+relocatable_sections_path = "overlays.ntsc-1.0.txt"
+output_func_path = "RecompiledFuncs"
+bss_section_suffix = ".bss"
+
+[patches]
+stubs = [
+    "RcpUtils_Reset",
+    "RcpUtils_PrintRegisterStatus",
+    "func_801C7268",
+    "CIC6105_SaveBootMagicValues",
+    "osDriveRomInit",
+    "CIC6105_RunBootTask",
+]
+ignored = []
