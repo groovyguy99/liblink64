@@ -19,7 +19,8 @@ The host supplies only collision, input and a camera direction, then draws the t
 
 No game data ships here. The user's own ROM is loaded at runtime (`link64_global_init`, the compressed retail
 `.z64/.n64/.v64` is fine; it is unpacked in memory), together with an 8 MB state image the library boots from.
-`tests/child_lw.bin` is young Link in the Lost Woods with a mostly complete inventory.
+`link64-state.bin`, which setup makes from the same ROM, is young Link in the Lost Woods with a mostly complete
+inventory.
 
 ## API (include/liblink64.h)
 | libsm64 | liblink64 |
@@ -65,17 +66,27 @@ The stick is camera-relative, set with `cam_look_x/z`.
   is above 0.
 
 ## Build
-- `build.bat` (clang-cl + Ninja, using the VS env from `..\EarthwormJimRe3D\tools`) builds `build/link64.dll`,
-  `build/link64.lib`, `build/link64_test.exe` and `build/clip_dump.exe`.
-- Regenerating `gen/` after a new recomp or a change to the override list:
-  `python tools/gen_recomp.py recomp/RecompiledFuncs gen`. Functions in its `OVERRIDES` list are renamed
-  `link64_orig_<name>`, and the library supplies its own `<name>`.
-- `tools/decompress_rom.py` makes `recomp/oot.ntsc-1.0.rom_uncompressed.z64` for N64Recomp.
-- `tools/ootmem.py` (live RDRAM of OoT Recompiled: status/peek/poke/dump/load) and `tools/give_all.py` were
-  used to make the state image.
+You need Windows, Python 3, git and Visual Studio 2022 or newer with "Desktop development with C++" and
+"C++ Clang tools for Windows".
+
+1. `python tools/setup.py "path/to/Legend of Zelda, The - Ocarina of Time (USA).z64"` (once; any byte order).
+   It checks the ROM (USA 1.0), unpacks it, builds N64Recomp, generates `gen/`, runs `build.bat`, and then runs
+   the state maker: `build/link_statemaker.exe` boots the game with nothing drawn, waits for the title screen,
+   loads a file (young Link with most items) and takes Link to the Lost Woods through the game's own scene
+   change. After 200 frames there it saves `link64-state.bin`. This takes a few seconds and gives the same
+   image every time.
+2. `build.bat` rebuilds `build/link64.dll`, `build/link64.lib` and the tests after a change.
+3. Check: `build/link64_test.exe recomp/oot.ntsc-1.0.z64 link64-state.bin 200` should print Link standing in
+   the Lost Woods (`age 1`, `hp 320/320`) and end with `done`.
+
+- Regenerating `gen/` after a change to the override list: `python tools/gen_recomp.py recomp/RecompiledFuncs gen`.
+  Functions in its `OVERRIDES` list are renamed `link64_orig_<name>`, and the library supplies its own `<name>`.
+- `tools/statemaker/` is the state maker: a small threaded libultra layer (`sm_runtime.c`) and the steps for
+  this game (`link_statemaker.c`). `tools/ootmem.py` and `tools/give_all.py` work on a running OoT Recompiled
+  and were used to make the first state image by hand.
 
 Smoke test (run with `build` on PATH):
-`build/link64_test.exe <OoT ROM> tests/child_lw.bin 200` walks, rolls and swings. It takes these environment
+`build/link64_test.exe <OoT ROM> link64-state.bin 200` walks, rolls and swings. It takes these environment
 variables:
 - `SCRIPT="S20-40 B50 A60 D80-82"`: frame ranges for S stick forward, X stick right, A, B, Z, R, L,
   D C-left, C C-down, E C-right, U C-up.
@@ -136,6 +147,5 @@ more than one Link. ROMs other than NTSC-U 1.0 are refused at init.
 This repository holds source only. No game data is included, so you need your own copy of the game:
 
 - The ROM is not included.
-- The generated C code is not included. Make it again from your ROM with N64Recomp and the configs in `recomp/`.
-- The 8 MB state image (`tests/child_lw.bin`) is not included. It is a snapshot of the game's memory, so you need to make your own from your copy of the game.
+- The generated C code and the 8 MB state image are not included. `tools/setup.py` makes both from your ROM.
 - Builds and the test dumps (textures, sounds, screenshots) are not included.

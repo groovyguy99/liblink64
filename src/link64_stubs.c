@@ -13,3 +13,6 @@ PASS(SurfaceType_GetData)
 RECOMP_FUNC void Graph_TaskSet00(uint8_t* rdram, recomp_context* ctx) {}
 
 
+
+// There is no 64DD drive. The game's own probe reads the drive's hardware registers.
+RECOMP_FUNC void LeoDriveExist(uint8_t* rdram, recomp_context* ctx) { ctx->r2 = 0; }

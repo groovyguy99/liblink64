@@ -27,6 +27,7 @@ OVERRIDES = [
     "EffectSs_DrawAll",
     "EffectBlure_Draw",        # arrow trails are left out (drawn solid they look like a laser)
     "EffectSs_Draw",           # Navi's dark sparkles are left out
+    "LeoDriveExist",           # no 64DD: the drive probe reads hardware registers
 ]
 
 src, dst = sys.argv[1], sys.argv[2]

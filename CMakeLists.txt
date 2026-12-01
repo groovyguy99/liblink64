@@ -25,3 +25,9 @@ foreach(t ${LINK64_TESTS})
   add_executable(${n} ${t})
   target_link_libraries(${n} link64)
 endforeach()
+
+# The state maker boots the game from your ROM and saves link64-state.bin (see tools/statemaker).
+add_executable(link_statemaker tools/statemaker/link_statemaker.c tools/statemaker/sm_main.c
+               tools/statemaker/sm_runtime.c $<TARGET_OBJECTS:link64_gen>)
+target_include_directories(link_statemaker PRIVATE third_party gen src tools/statemaker)
+target_compile_options(link_statemaker PRIVATE -fno-strict-aliasing -Wno-everything)

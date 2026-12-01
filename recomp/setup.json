@@ -5,6 +5,8 @@
   "steps": [
     {"run": ["python", "tools/decompress_rom.py", "recomp/oot.ntsc-1.0.z64", "recomp/oot.ntsc-1.0.rom_uncompressed.z64"]},
     {"run": ["n64recomp", "oot.toml"], "cwd": "recomp"},
-    {"run": ["python", "tools/gen_recomp.py", "recomp/RecompiledFuncs", "gen"]}
+    {"run": ["python", "tools/gen_recomp.py", "recomp/RecompiledFuncs", "gen"]},
+    {"run": ["build"]},
+    {"run": ["build/link_statemaker.exe", "recomp/oot.ntsc-1.0.rom_uncompressed.z64", "link64-state.bin"]}
   ]
 }
