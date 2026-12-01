@@ -1,0 +1,10 @@
+{
+  "rom_name": "The Legend of Zelda: Ocarina of Time (USA) 1.0",
+  "rom_sha1": ["ad69c91157f6705e8ab06c79fe08aad47bb57ba7"],
+  "rom_copy": "recomp/oot.ntsc-1.0.z64",
+  "steps": [
+    {"run": ["python", "tools/decompress_rom.py", "recomp/oot.ntsc-1.0.z64", "recomp/oot.ntsc-1.0.rom_uncompressed.z64"]},
+    {"run": ["n64recomp", "oot.toml"], "cwd": "recomp"},
+    {"run": ["python", "tools/gen_recomp.py", "recomp/RecompiledFuncs", "gen"]}
+  ]
+}
