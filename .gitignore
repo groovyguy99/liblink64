@@ -28,3 +28,5 @@ tests/*.wav
 tests/*.png
 .deps/
 link64-state.bin
+dist/
+build_release/

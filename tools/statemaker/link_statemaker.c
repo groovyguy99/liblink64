@@ -153,10 +153,61 @@ static void go_to_lost_woods(void) {
     sm_w8(OOT_PLAY + 0x11E15, 0x14);                   // transitionTrigger: start
 }
 
+// The retail ROM keeps most files Yaz0-compressed. The recompiled code reads them at their VROM addresses, so every
+// file is unpacked to its VROM and dmadata is rewritten to say so (what tools/decompress_rom.py does).
+#define OOT_DMADATA 0x7430u
+static uint32_t rd32(const uint8_t* p) { return (uint32_t)p[0] << 24 | p[1] << 16 | p[2] << 8 | p[3]; }
+static void wr32(uint8_t* p, uint32_t v) { p[0] = (uint8_t)(v >> 24); p[1] = (uint8_t)(v >> 16); p[2] = (uint8_t)(v >> 8); p[3] = (uint8_t)v; }
+static void yaz0(const uint8_t* src, uint8_t* out, uint32_t size) {
+    uint32_t s = 16, d = 0;
+    while (d < size) {
+        uint8_t code = src[s++];
+        for (int bit = 0; bit < 8 && d < size; bit++) {
+            if (code & (0x80 >> bit)) { out[d++] = src[s++]; continue; }
+            uint8_t b1 = src[s], b2 = src[s + 1]; s += 2;
+            uint32_t dist = ((b1 & 0xFu) << 8 | b2) + 1, n = b1 >> 4;
+            if (n == 0) n = src[s++] + 0x12u; else n += 2;
+            for (; n && d < size; n--, d++) out[d] = out[d - dist];
+        }
+    }
+}
+static void decompress_rom(void) {
+    const uint8_t* rom = g_sm.rom;
+    uint32_t size = 0, e;
+    for (e = OOT_DMADATA;; e += 16) {
+        uint32_t vs = rd32(rom + e), ve = rd32(rom + e + 4);
+        if (vs == 0 && ve == 0 && e != OOT_DMADATA) break;
+        if (ve > size) size = ve;
+    }
+    uint8_t* out = (uint8_t*)calloc(1, size);
+    for (e = OOT_DMADATA;; e += 16) {
+        uint32_t vs = rd32(rom + e), ve = rd32(rom + e + 4), rs = rd32(rom + e + 8), re = rd32(rom + e + 12);
+        if (vs == 0 && ve == 0 && e != OOT_DMADATA) break;
+        if (rs == 0xFFFFFFFFu) continue;
+        if (re == 0) memcpy(out + vs, rom + rs, ve - vs);
+        else yaz0(rom + rs, out + vs, ve - vs);
+    }
+    for (e = OOT_DMADATA;; e += 16) {
+        uint32_t vs = rd32(out + e), ve = rd32(out + e + 4), rs = rd32(out + e + 8);
+        if (vs == 0 && ve == 0 && e != OOT_DMADATA) break;
+        wr32(out + e + 8, rs == 0xFFFFFFFFu ? rs : vs); wr32(out + e + 12, 0);
+    }
+    free(g_sm.rom); g_sm.rom = out; g_sm.rom_size = size;
+}
+
 int main(int argc, char** argv) {
-    if (argc < 3) { fprintf(stderr, "usage: link_statemaker <decompressed ROM> <output state image> [max frames]\n"); return 1; }
+    if (argc < 3) { fprintf(stderr, "usage: link_statemaker <ROM> <output state image> [max frames]\n"); return 1; }
     int max_frames = argc > 3 ? atoi(argv[3]) : 6000;
     if (!sm_load(argv[1], "The Legend of Zelda: Ocarina of Time (USA)", "CZLE")) return 1;
+    // The retail ROM (files compressed) is checked and unpacked; a copy unpacked by tools/decompress_rom.py is taken
+    // as it is.
+    int compressed = 0;
+    for (uint32_t e = OOT_DMADATA; rd32(g_sm.rom + e) || rd32(g_sm.rom + e + 4) || e == OOT_DMADATA; e += 16)
+        if (rd32(g_sm.rom + e + 12) != 0) compressed = 1;
+    if (compressed) {
+        if (!sm_rom_sha1_is("ad69c91157f6705e8ab06c79fe08aad47bb57ba7")) return 1;
+        decompress_rom();
+    }
     for (int i = 0; i < link64_section_count && i < 1024; i++) g_section_addr[i] = (int32_t)link64_sections[i].ram;
     section_addresses = g_section_addr;
     sm_lookup = lookup;

@@ -1,0 +1,9 @@
+{
+  "name": "liblink64",
+  "library": "link64",
+  "statemaker": "link_statemaker",
+  "headers": [
+    "include/liblink64.h"
+  ],
+  "readme": "liblink64 {version} for Windows x64\nLink from The Legend of Zelda: Ocarina of Time (N64) as a drop-in character library, the way libsm64 packages Mario.\n\nNo game data is in this download. You need your own Ocarina of Time (USA) 1.0 ROM (.z64, .n64 or .v64).\n\n1. Make the state image from your ROM (once, takes about a minute):\n     link_statemaker.exe \"Legend of Zelda, The - Ocarina of Time (USA).z64\" link64-state.bin\n   It checks that the ROM is the unmodified USA 1.0 release, unpacks it in memory, boots it and saves young\n   Link in the Lost Woods with every item.\n2. In your game, link link64.lib (or load link64.dll), include include/liblink64.h, and pass the ROM and\n   link64-state.bin to link64_global_init. The API and an example host are described at\n   https://github.com/groovyguy99/liblink64\n\nNothing else is needed: no compiler, no Python, no Visual C++ redistributable.\n"
+}

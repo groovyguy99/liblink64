@@ -22,6 +22,20 @@ No game data ships here. The user's own ROM is loaded at runtime (`link64_global
 `link64-state.bin`, which setup makes from the same ROM, is young Link in the Lost Woods with a mostly complete
 inventory.
 
+## Download (no build needed)
+
+The [Releases](https://github.com/groovyguy99/liblink64/releases) page has a ready-made Windows x64 build:
+`link64.dll`, `link64.lib`, `include/liblink64.h` and `link_statemaker.exe`. All you need with it is your own
+Ocarina of Time (USA) 1.0 ROM.
+
+1. Make the state image from your ROM once: `link_statemaker.exe "Legend of Zelda, The - Ocarina of Time (USA).z64" link64-state.bin`.
+   It checks that the ROM is the unmodified US 1.0 release (any byte order), unpacks it in memory and boots it to
+   make the image.
+2. Link `link64.lib` (or load `link64.dll`) in your game, include `liblink64.h` and pass the ROM and
+   `link64-state.bin` to `link64_global_init`.
+
+No compiler, Python or Visual C++ redistributable is needed. To build it yourself instead, see Build below.
+
 ## API (include/liblink64.h)
 | libsm64 | liblink64 |
 |---|---|
