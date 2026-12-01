@@ -36,6 +36,19 @@ Ocarina of Time (USA) 1.0 ROM.
 
 No compiler, Python or Visual C++ redistributable is needed. To build it yourself instead, see Build below.
 
+## Download (no build needed)
+
+The [Releases](https://github.com/groovyguy99/liblink64/releases) page has a ready-made Windows x64 build:
+`link64.dll`, `link64.lib`, `include/liblink64.h` and `link_statemaker.exe`. All you need with it is your own
+Ocarina of Time (USA) 1.0 ROM:
+
+1. `link_statemaker.exe "Legend of Zelda, The - Ocarina of Time (USA).z64" link64-state.bin` (once). It checks the
+   ROM, unpacks it in memory, boots it and saves young Link in the Lost Woods with every item.
+2. Link `link64.lib` (or load `link64.dll`) in your game, include `liblink64.h`, and pass the ROM and
+   `link64-state.bin` to `link64_global_init`.
+
+No compiler, Python or Visual C++ redistributable is needed. To build it yourself instead, see Build below.
+
 ## API (include/liblink64.h)
 | libsm64 | liblink64 |
 |---|---|
